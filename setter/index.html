@@ -327,7 +327,7 @@ function processLeadsData(rows) {
   const headers = rows[0].map(h => h.trim().toLowerCase());
   const iBooked   = headers.findIndex(h => h === 'booked call (qualified)');
   const iCallDate = headers.findIndex(h => h === 'sales call booked date');
-  const iSource   = headers.findIndex(h => h === 'last attribution');
+  const iSource   = headers.findIndex(h => h.startsWith('last attribution'));
 
   const result = {};
   for (let i = 1; i < rows.length; i++) {

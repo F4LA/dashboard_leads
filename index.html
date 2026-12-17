@@ -736,7 +736,7 @@ function processData(rows) {
   const iSale     = col('end in sale yes/no');
   const iSaleDate = col('end in sale date');
   const iRefund   = col('refund status');
-  const iSource   = col('last attribution');
+  const iSource   = headers.findIndex(h => h.startsWith('last attribution'));
   const iCallDate = col('sales call booked date');
 
   const monthly = {};

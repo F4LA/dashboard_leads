@@ -421,7 +421,7 @@ function processData(rows) {
   const iStatus = col('call status show vs no-show');
   const iSale   = col('end in sale yes/no');
   const iRefund = col('refund status');
-  const iSource = col('last attribution');
+  const iSource = headers.findIndex(h => h.startsWith('last attribution'));
 
   const monthly = {};
   for (let i = 1; i < rows.length; i++) {
