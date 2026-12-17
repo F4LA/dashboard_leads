@@ -1240,10 +1240,12 @@ function updateSourceTable(curKey) {
   for (const k of last6) {
     const sources = globalMonthly[k].sources || {};
     for (const [src, d] of Object.entries(sources)) {
-      if (!sourceTotals[src]) sourceTotals[src] = {booked:0,showed:0,sales:0};
-      sourceTotals[src].booked += d.booked;
-      sourceTotals[src].showed += d.showed || 0;
-      sourceTotals[src].sales  += d.sales  || 0;
+      if (!sourceTotals[src]) sourceTotals[src] = {booked:0,pending:0,showed:0,sales:0,refunds:0};
+      sourceTotals[src].booked  += d.booked;
+      sourceTotals[src].pending += d.pending || 0;
+      sourceTotals[src].showed  += d.showed  || 0;
+      sourceTotals[src].sales   += d.sales   || 0;
+      sourceTotals[src].refunds += d.refunds || 0;
     }
   }
 
@@ -1270,7 +1272,8 @@ function updateSourceTable(curKey) {
     </thead>
     <tbody>
       ${rows.map(([src, d], i) => {
-        const closeRate = d.showed > 0 ? Math.round(d.sales / d.showed * 100) : 0;
+        const netSales = Math.max(0, (d.sales||0) - (d.refunds||0));
+        const closeRate = d.showed > 0 ? Math.round(netSales / d.showed * 100) : 0;
         const barW = Math.round(d.booked / maxBooked * 100);
         const border = i < rows.length - 1 ? 'border-bottom:1px solid var(--border);' : '';
         return `<tr style="${border}">
@@ -1281,10 +1284,10 @@ function updateSourceTable(curKey) {
             </div>
           </td>
           <td style="padding:10px 16px;text-align:center;font-family:var(--mono);color:${bookedColor(d.booked)};">${d.booked}</td>
-          <td style="padding:10px 16px;text-align:center;font-family:var(--mono);">${d.showed}</td>
-          <td style="padding:10px 16px;text-align:center;font-family:var(--mono);">${d.sales}</td>
-          <td style="padding:10px 16px;text-align:center;font-family:var(--mono);font-weight:500;color:${closeRate > 0 ? closeColor(closeRate) : 'var(--muted)'};">${closeRate > 0 ? closeRate + '%' : '—'}</td>
           <td style="padding:10px 16px;text-align:center;font-family:var(--mono);color:var(--accent2);">${d.pending||0}</td>
+          <td style="padding:10px 16px;text-align:center;font-family:var(--mono);">${d.showed}</td>
+          <td style="padding:10px 16px;text-align:center;font-family:var(--mono);">${netSales}</td>
+          <td style="padding:10px 16px;text-align:center;font-family:var(--mono);font-weight:500;color:${closeRate > 0 ? closeColor(closeRate) : 'var(--muted)'};">${closeRate > 0 ? closeRate + '%' : '—'}</td>
         </tr>`;
       }).join('')}
     </tbody>
